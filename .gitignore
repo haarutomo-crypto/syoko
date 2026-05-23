@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+books.db
+app_output.log
+test_books.db
+.pytest_cache/

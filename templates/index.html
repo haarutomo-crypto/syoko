@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マイ蔵書アプリ</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { padding-top: 20px; padding-bottom: 40px; background-color: #f8f9fa; }
+        .book-card { margin-bottom: 15px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .status-badge { font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 class="text-center mb-4"><i class="fas fa-book"></i> マイ蔵書アプリ</h2>
+
+    <!-- Add Book Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">本を追加</h5>
+            <form id="addBookForm">
+                <div class="mb-3">
+                    <label for="title" class="form-label">タイトル</label>
+                    <input type="text" class="form-control" id="title" required>
+                </div>
+                <div class="mb-3">
+                    <label for="author" class="form-label">著者</label>
+                    <input type="text" class="form-control" id="author">
+                </div>
+                <div class="mb-3">
+                    <label for="status" class="form-label">読書状況</label>
+                    <select class="form-select" id="status">
+                        <option value="unread">未読</option>
+                        <option value="reading">読書中</option>
+                        <option value="read">読了</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">追加する</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Books List -->
+    <h4>蔵書リスト</h4>
+    <div id="booksList" class="row">
+        <!-- Books will be populated here -->
+    </div>
+</div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Fetch and display books
+    async function loadBooks() {
+        try {
+            const response = await fetch('/api/books');
+            const books = await response.json();
+            const booksList = document.getElementById('booksList');
+            booksList.innerHTML = '';
+
+            books.forEach(book => {
+                let statusColor = 'secondary';
+                let statusText = '未読';
+                if (book.status === 'reading') { statusColor = 'warning'; statusText = '読書中'; }
+                else if (book.status === 'read') { statusColor = 'success'; statusText = '読了'; }
+
+                const card = `
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card book-card">
+                            <div class="card-body">
+                                <h5 class="card-title">${escapeHTML(book.title)}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">${escapeHTML(book.author || '不明')}</h6>
+                                <span class="badge bg-${statusColor} status-badge mb-3">${statusText}</span>
+                                <div class="d-flex justify-content-end">
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBook(${book.id})">
+                                        <i class="fas fa-trash"></i> 削除
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                booksList.innerHTML += card;
+            });
+        } catch (error) {
+            console.error('Error loading books:', error);
+            alert('本の読み込みに失敗しました。');
+        }
+    }
+
+    // Add a new book
+    document.getElementById('addBookForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('title').value;
+        const author = document.getElementById('author').value;
+        const status = document.getElementById('status').value;
+
+        try {
+            const response = await fetch('/api/books', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ title, author, status })
+            });
+
+            if (response.ok) {
+                document.getElementById('addBookForm').reset();
+                loadBooks();
+            } else {
+                alert('本の追加に失敗しました。');
+            }
+        } catch (error) {
+            console.error('Error adding book:', error);
+            alert('本の追加に失敗しました。');
+        }
+    });
+
+    // Delete a book
+    async function deleteBook(id) {
+        if (!confirm('本当に削除しますか？')) return;
+
+        try {
+            const response = await fetch(`/api/books/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                loadBooks();
+            } else {
+                alert('削除に失敗しました。');
+            }
+        } catch (error) {
+            console.error('Error deleting book:', error);
+            alert('削除に失敗しました。');
+        }
+    }
+
+    // Utility to escape HTML and prevent XSS
+    function escapeHTML(str) {
+        if (!str) return '';
+        return str.replace(/[&<>'"]/g,
+            tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag)
+        );
+    }
+
+    // Initial load
+    loadBooks();
+</script>
+
+</body>
+</html>
