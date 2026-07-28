@@ -15,16 +15,18 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
             author TEXT,
-            status TEXT DEFAULT 'unread'
+            status TEXT DEFAULT 'unread',
+            memo TEXT,
+            rating INTEGER
         )
     ''')
 
     # Insert some dummy data
     cursor.execute('''
-        INSERT INTO books (title, author, status) VALUES
-        ('吾輩は猫である', '夏目漱石', 'read'),
-        ('こころ', '夏目漱石', 'unread'),
-        ('銀河鉄道の夜', '宮沢賢治', 'reading')
+        INSERT INTO books (title, author, status, memo, rating) VALUES
+        ('吾輩は猫である', '夏目漱石', 'read', 'とても面白かった。', 5),
+        ('こころ', '夏目漱石', 'unread', '', NULL),
+        ('銀河鉄道の夜', '宮沢賢治', 'reading', '不思議な世界観', 4)
     ''')
 
     conn.commit()
