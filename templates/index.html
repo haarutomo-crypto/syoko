@@ -19,36 +19,42 @@
 <div class="container">
     <h2 class="text-center mb-4"><i class="fas fa-book"></i> マイ蔵書アプリ</h2>
 
-    <!-- Add Book Form -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5 class="card-title">本を追加</h5>
-            <form id="addBookForm">
-                <div class="mb-3">
-                    <label for="title" class="form-label">タイトル</label>
-                    <input type="text" class="form-control" id="title" required>
+    <div class="row">
+        <!-- Add Book Form (Left Column on PC) -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">本を追加</h5>
+                    <form id="addBookForm">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">タイトル</label>
+                            <input type="text" class="form-control" id="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="author" class="form-label">著者</label>
+                            <input type="text" class="form-control" id="author">
+                        </div>
+                        <div class="mb-3">
+                            <label for="status" class="form-label">読書状況</label>
+                            <select class="form-select" id="status">
+                                <option value="unread">未読</option>
+                                <option value="reading">読書中</option>
+                                <option value="read">読了</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">追加する</button>
+                    </form>
                 </div>
-                <div class="mb-3">
-                    <label for="author" class="form-label">著者</label>
-                    <input type="text" class="form-control" id="author">
-                </div>
-                <div class="mb-3">
-                    <label for="status" class="form-label">読書状況</label>
-                    <select class="form-select" id="status">
-                        <option value="unread">未読</option>
-                        <option value="reading">読書中</option>
-                        <option value="read">読了</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary w-100">追加する</button>
-            </form>
+            </div>
         </div>
-    </div>
 
-    <!-- Books List -->
-    <h4>蔵書リスト</h4>
-    <div id="booksList" class="row">
-        <!-- Books will be populated here -->
+        <!-- Books List (Right Column on PC) -->
+        <div class="col-md-8">
+            <h4>蔵書リスト</h4>
+            <div id="booksList" class="row">
+                <!-- Books will be populated here -->
+            </div>
+        </div>
     </div>
 </div>
 
